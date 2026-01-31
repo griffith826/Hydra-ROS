@@ -79,11 +79,12 @@ void GraphRosWrapper::callback(const DsgUpdate::ConstSharedPtr& msg) {
   }
 
   try {
-    if (!graph_) {
-      graph_ = spark_dsg::io::binary::readGraph(msg->layer_contents);
-    } else {
-      spark_dsg::io::binary::updateGraph(*graph_, msg->layer_contents);
-    }
+    graph_ = spark_dsg::io::binary::readGraph(msg->layer_contents);
+    // if (!graph_) {
+    //   graph_ = spark_dsg::io::binary::readGraph(msg->layer_contents);
+    // } else {
+    //   spark_dsg::io::binary::updateGraph(*graph_, msg->layer_contents);
+    // }
 
     has_change_ = true;
   } catch (const std::exception& e) {
