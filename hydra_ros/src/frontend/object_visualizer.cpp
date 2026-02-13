@@ -45,7 +45,7 @@ namespace hydra {
 namespace {
 
 static const auto registration =
-    config::RegistrationWithConfig<MeshSegmenter::Sink,
+    config::RegistrationWithConfig<ObjectExtractor::Sink,
                                    ObjectVisualizer,
                                    ObjectVisualizer::Config>("ObjectVisualizer");
 
@@ -87,37 +87,9 @@ struct DeltaPointAdaptor : spark_dsg::BoundingBox::PointAdaptor {
   const std::vector<size_t>& indices;
 };
 
-void ObjectVisualizer::call(uint64_t timestamp_ns,
-                            const kimera_pgmo::MeshDelta& delta,
-                            const LabelIndices& label_indices,
-                            const MeshSegmenter::LabelClusters& clusters) const {
-  pubs_.publish("active_vertices", [&]() {
-    auto arr = std::make_unique<MarkerArray>();
-    auto& msg = arr->markers.emplace_back();
-    msg.header.stamp = rclcpp::Time(timestamp_ns);
-    msg.header.frame_id = GlobalInfo::instance().getFrames().odom;
-    msg.ns = "active_vertices";
-    msg.id = 0;
-    std::vector<size_t> active(delta.getNumActiveVertices());
-    std::iota(active.begin(), active.end(), delta.getNumArchivedVertices());
-    fillMarkerFromCloud(delta, active, msg);
-    return arr;
-  });
-
-  pubs_.publish("label_vertices", [&]() {
-    auto arr = std::make_unique<MarkerArray>();
-    for (const auto& [label, indices] : label_indices) {
-      auto& msg = arr->markers.emplace_back();
-      msg.header.stamp = rclcpp::Time(timestamp_ns);
-      msg.header.frame_id = GlobalInfo::instance().getFrames().odom;
-      msg.ns = "label_vertices_" + std::to_string(label);
-      msg.id = 0;
-      fillMarkerFromCloud(delta, indices, msg);
-    }
-
-    return arr;
-  });
-
+void ObjectVisualizer::call(const ActiveWindowOutput& output) const {
+  /*
+  const auto timestamp_ns = output.timestamp_ns;
   pubs_.publish("object_clusters", [&]() {
     auto arr = std::make_unique<MarkerArray>();
     auto& msg = arr->markers.emplace_back();
@@ -139,11 +111,10 @@ void ObjectVisualizer::call(uint64_t timestamp_ns,
 
     return arr;
   });
+  */
 }
 
-void ObjectVisualizer::fillMarkerFromCloud(const kimera_pgmo::MeshDelta& delta,
-                                           const std::vector<size_t>& indices,
-                                           Marker& msg) const {
+/*
   msg.type = config.use_spheres ? Marker::SPHERE_LIST : Marker::CUBE_LIST;
   msg.action = Marker::ADD;
 
@@ -167,5 +138,6 @@ void ObjectVisualizer::fillMarkerFromCloud(const kimera_pgmo::MeshDelta& delta,
     color.a = config.point_alpha;
   }
 }
+*/
 
 }  // namespace hydra
