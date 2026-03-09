@@ -78,6 +78,16 @@ class CsvToTf(rclpy.node.Node):
         self._transforms = _parse_file(trajectory_file, parent_frame, child_frame)
         self._idx = 0
         self.get_logger().info(f"Publishing {parent_frame}_T_{child_frame}")
+        
+        # hard offset for x, y, z 
+        x_offset = self._get_param("x_offset", 0.0).double_value
+        y_offset = self._get_param("y_offset", 0.0).double_value
+        z_offset = self._get_param("z_offset", 0.0).double_value
+
+        for t in self._transforms:
+            t.transform.translation.x += x_offset
+            t.transform.translation.y += y_offset
+            t.transform.translation.z += z_offset
 
         poll_period_s = self._get_param("poll_period_s", 0.01).double_value
         self._timer = self.create_timer(poll_period_s, self._callback)
