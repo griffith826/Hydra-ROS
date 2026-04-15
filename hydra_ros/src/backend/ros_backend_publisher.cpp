@@ -165,24 +165,10 @@ void RosBackendPublisher::publishTf(const DynamicSceneGraph& graph,
   tf_br_.sendTransform(transforms);
 }
 
-void RosBackendPublisher::publishPoseGraph(const DynamicSceneGraph& graph,
+void RosBackendPublisher::publishPoseGraph(const DynamicSceneGraph&,
                                            const DeformationGraph& dgraph,
                                            const uint64_t& stamp) const {
-  const auto& prefix = GlobalInfo::instance().getRobotPrefix();
-  const auto layer_id = graph.getLayerKey(DsgLayers::AGENTS).value().layer;
-  const auto agent = graph.findLayer(layer_id, prefix.key);
-  if (!agent) {
-    return;
-  }
-
-  std::map<size_t, std::vector<size_t>> id_timestamps;
-  id_timestamps[prefix.id] = std::vector<size_t>();
-  auto& times = id_timestamps[prefix.id];
-  for (const auto& [node_id, node] : agent->nodes()) {
-    times.push_back(node->attributes<AgentNodeAttributes>().timestamp.count());
-  }
-
-  auto pose_graph = *dgraph.getPoseGraph(id_timestamps, false, true);
+  auto pose_graph = *dgraph.getPoseGraph(false, true);
   pose_graph.stamp_ns = stamp;
   pose_graph.frame_id = GlobalInfo::instance().getFrames().map;
   pose_graph_pub_->publish(pose_graph);
@@ -191,8 +177,7 @@ void RosBackendPublisher::publishPoseGraph(const DynamicSceneGraph& graph,
 void RosBackendPublisher::publishMeshGraph(const DynamicSceneGraph&,
                                            const DeformationGraph& dgraph,
                                            const uint64_t& stamp) const {
-  std::map<size_t, std::vector<size_t>> id_timestamps_temp;
-  auto mesh_graph = *dgraph.getPoseGraph(id_timestamps_temp, true, false);
+  auto mesh_graph = *dgraph.getPoseGraph(true, false);
   mesh_graph.stamp_ns = stamp;
   mesh_graph.frame_id = GlobalInfo::instance().getFrames().map;
   mesh_graph_pub_->publish(mesh_graph);
@@ -213,6 +198,7 @@ void RosBackendPublisher::publishDeformationGraphViz(const DeformationGraph& dgr
   if (!mm_edges_msg.points.empty()) {
     mesh_mesh_edges_pub_->publish(mm_edges_msg);
   }
+
   if (!pm_edges_msg.points.empty()) {
     pose_mesh_edges_pub_->publish(pm_edges_msg);
   }
